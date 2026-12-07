@@ -13,6 +13,7 @@ import {
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [notice, setNotice] = useState('')
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -22,17 +23,18 @@ export default function Register() {
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
+    setNotice('')
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
 
     if (form.password !== form.confirmPassword) {
-      alert('Passwords do not match!')
+      setNotice('Passwords do not match.')
       return
     }
 
-    alert('Registration UI is ready! Backend connection will be added later.')
+    setNotice('Account registration is not connected in this demo. No account was created.')
   }
 
   return (
@@ -56,11 +58,11 @@ export default function Register() {
               <ShieldCheck className="h-10 w-10 text-lime-400" />
             </div>
 
-            <h1 className="text-4xl font-bold leading-tight">
+            <h2 className="text-4xl font-bold leading-tight">
               Your Safety.
               <br />
               Your <span className="text-lime-400">Priority.</span>
-            </h1>
+            </h2>
 
             <p className="mt-5 leading-7 text-gray-400">
               Create your TrustTrace account and take a step towards
@@ -68,14 +70,14 @@ export default function Register() {
             </p>
 
             <div className="mt-10 space-y-4 text-sm text-gray-300">
-              <p>✓ Explore scam detection tools</p>
+              <p>✓ Explore the scam-checking demo interface</p>
               <p>✓ Improve your cyber awareness</p>
               <p>✓ Learn to identify online threats</p>
             </div>
           </section>
 
           <section className="p-8 sm:p-12">
-            <h2 className="text-3xl font-bold">Create Account</h2>
+            <h1 className="text-3xl font-bold">Create Account</h1>
 
             <p className="mt-2 text-sm text-gray-400">
               Join TrustTrace and stay protected online.
@@ -84,13 +86,14 @@ export default function Register() {
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
 
               <div>
-                <label className="mb-2 block text-sm text-gray-300">
+                <label htmlFor="register-name" className="mb-2 block text-sm text-gray-300">
                   Full Name
                 </label>
 
                 <div className="flex items-center rounded-lg border border-white/10 bg-[#080d0b] px-4">
                   <User size={18} className="text-gray-500" />
                   <input
+                    id="register-name"
                     type="text"
                     name="name"
                     required
@@ -103,13 +106,14 @@ export default function Register() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm text-gray-300">
+                <label htmlFor="register-email" className="mb-2 block text-sm text-gray-300">
                   Email Address
                 </label>
 
                 <div className="flex items-center rounded-lg border border-white/10 bg-[#080d0b] px-4">
                   <Mail size={18} className="text-gray-500" />
                   <input
+                    id="register-email"
                     type="email"
                     name="email"
                     required
@@ -122,13 +126,14 @@ export default function Register() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm text-gray-300">
+                <label htmlFor="register-password" className="mb-2 block text-sm text-gray-300">
                   Password
                 </label>
 
                 <div className="flex items-center rounded-lg border border-white/10 bg-[#080d0b] px-4">
                   <Lock size={18} className="text-gray-500" />
                   <input
+                    id="register-password"
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     required
@@ -143,6 +148,7 @@ export default function Register() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="text-gray-500 hover:text-lime-400"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -150,13 +156,14 @@ export default function Register() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm text-gray-300">
+                <label htmlFor="register-confirm-password" className="mb-2 block text-sm text-gray-300">
                   Confirm Password
                 </label>
 
                 <div className="flex items-center rounded-lg border border-white/10 bg-[#080d0b] px-4">
                   <Lock size={18} className="text-gray-500" />
                   <input
+                    id="register-confirm-password"
                     type={showConfirmPassword ? 'text' : 'password'}
                     name="confirmPassword"
                     required
@@ -170,11 +177,14 @@ export default function Register() {
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     className="text-gray-500 hover:text-lime-400"
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                   >
                     {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
               </div>
+
+              {notice && <p role="status" className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-sm leading-6 text-amber-100">{notice}</p>}
 
               <button
                 type="submit"

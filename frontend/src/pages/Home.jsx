@@ -1,12 +1,13 @@
 
 import { ShieldCheck, Search, GraduationCap, FileWarning, ArrowRight, LockKeyhole, ScanSearch } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 
 const features = [
   {
     icon: ScanSearch,
     title: 'Scam Detection',
-    description: 'Analyse suspicious messages and links to identify potential online scams.',
+    description: 'Prepare suspicious messages and links for a future detection service, and learn what warning signs to look for.',
   },
   {
     icon: GraduationCap,
@@ -42,18 +43,18 @@ export default function Home() {
               </h1>
 
               <p className="mt-7 max-w-xl text-lg leading-8 text-gray-400">
-                Navigate the digital world with confidence. Detect suspicious
-                messages, recognise online scams and build safer digital habits
-                with TrustTrace.
+                Navigate the digital world with confidence. Learn to recognise
+                suspicious messages, understand online scams and build safer
+                digital habits with TrustTrace.
               </p>
 
               <div className="mt-9 flex flex-wrap gap-4">
-                <a
-                  href="/register"
+                <Link
+                  to="/register"
                   className="inline-flex items-center gap-2 rounded-lg bg-lime-400 px-6 py-3.5 font-semibold text-black transition hover:bg-lime-300"
                 >
                   Get Started <ArrowRight size={18} />
-                </a>
+                </Link>
                 <a
                   href="#features"
                   className="rounded-lg border border-white/15 px-6 py-3.5 font-semibold text-white transition hover:border-lime-400 hover:text-lime-400"
@@ -77,11 +78,11 @@ export default function Home() {
                       <ShieldCheck className="text-lime-400" size={25} />
                     </div>
                     <div>
-                      <p className="font-semibold">TrustTrace Scanner</p>
+                      <p className="font-semibold">TrustTrace Safety Check</p>
                       <p className="text-xs text-gray-500">Digital safety centre</p>
                     </div>
                   </div>
-                  <span className="rounded-full bg-lime-400/10 px-3 py-1 text-xs text-lime-400">Ready</span>
+                  <span className="rounded-full bg-amber-400/10 px-3 py-1 text-xs text-amber-200">Demo mode</span>
                 </div>
 
                 <div className="mt-7 rounded-xl border border-white/10 bg-[#080d0b] p-5">
@@ -92,7 +93,7 @@ export default function Home() {
                   </p>
                   <div className="mt-6 flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
                     <Search className="text-lime-400" size={20} />
-                    <span className="text-sm text-gray-500">Ready to analyse a message?</span>
+                    <span className="text-sm text-gray-500">Detection service not connected</span>
                   </div>
                 </div>
 

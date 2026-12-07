@@ -22,20 +22,20 @@ const menuItems = [
 
 export default function Sidebar() {
   return (
-    <aside className="flex min-h-screen w-64 flex-col border-r border-white/10 bg-[#080d0b] p-5">
+    <aside className="flex w-full shrink-0 flex-col border-b border-white/10 bg-[#080d0b] p-4 lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:p-5">
 
-      <div className="mb-10 flex items-center gap-2">
+      <div className="mb-4 flex items-center gap-2 lg:mb-10">
         <ShieldCheck className="h-8 w-8 text-lime-400" />
         <span className="text-xl font-bold text-white">
           Trust<span className="text-lime-400">Trace</span>
         </span>
       </div>
 
-      <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-gray-500">
+      <p className="mb-3 hidden text-xs font-semibold uppercase tracking-widest text-gray-500 lg:block">
         Main Menu
       </p>
 
-      <nav className="flex flex-col gap-2">
+      <nav aria-label="Main navigation" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
         {menuItems.map((item) => {
           const Icon = item.icon
 
@@ -43,8 +43,9 @@ export default function Sidebar() {
             <NavLink
               key={item.path}
               to={item.path}
+              end={item.path === '/dashboard'}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-4 py-3 text-sm transition ${
+                `flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm transition lg:gap-3 lg:px-4 lg:py-3 ${
                   isActive
                     ? 'bg-lime-400/10 text-lime-400'
                     : 'text-gray-400 hover:bg-white/5 hover:text-white'
@@ -58,7 +59,7 @@ export default function Sidebar() {
         })}
       </nav>
 
-      <div className="mt-auto rounded-xl border border-lime-400/20 bg-lime-400/5 p-4">
+      <div className="mt-6 hidden rounded-xl border border-lime-400/20 bg-lime-400/5 p-4 lg:mt-auto lg:block">
         <p className="text-sm font-semibold text-lime-400">
           Stay Protected
         </p>

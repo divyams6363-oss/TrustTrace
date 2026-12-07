@@ -1,17 +1,17 @@
 
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ShieldCheck, Mail, Lock, Eye, EyeOff } from 'lucide-react'
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const navigate = useNavigate()
+  const [notice, setNotice] = useState('')
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    alert('Login UI is ready! Backend authentication will be connected later.')
+    setNotice('Authentication is not connected in this demo. No sign-in was attempted.')
   }
 
   return (
@@ -35,26 +35,26 @@ export default function Login() {
               <ShieldCheck className="h-10 w-10 text-lime-400" />
             </div>
 
-            <h1 className="text-4xl font-bold leading-tight">
+            <h2 className="text-4xl font-bold leading-tight">
               Stay Safe.
               <br />
               Stay <span className="text-lime-400">Aware.</span>
-            </h1>
+            </h2>
 
             <p className="mt-5 leading-7 text-gray-400">
-              Welcome to TrustTrace, your digital companion for identifying
-              online scams and building safer internet habits.
+              Welcome to TrustTrace, your digital companion for learning to
+              recognise online scams and build safer internet habits.
             </p>
 
             <div className="mt-10 space-y-4 text-sm text-gray-300">
-              <p>✓ Detect suspicious messages and links</p>
+              <p>✓ Learn warning signs in suspicious messages and links</p>
               <p>✓ Learn about online threats</p>
               <p>✓ Improve your digital awareness</p>
             </div>
           </section>
 
           <section className="p-8 sm:p-12">
-            <h2 className="text-3xl font-bold">Welcome Back</h2>
+            <h1 className="text-3xl font-bold">Welcome Back</h1>
 
             <p className="mt-2 text-sm text-gray-400">
               Sign in to continue to your account.
@@ -63,13 +63,14 @@ export default function Login() {
             <form onSubmit={handleSubmit} className="mt-8 space-y-6">
 
               <div>
-                <label className="mb-2 block text-sm text-gray-300">
+                <label htmlFor="login-email" className="mb-2 block text-sm text-gray-300">
                   Email Address
                 </label>
 
                 <div className="flex items-center rounded-lg border border-white/10 bg-[#080d0b] px-4">
                   <Mail size={18} className="text-gray-500" />
                   <input
+                    id="login-email"
                     type="email"
                     required
                     value={email}
@@ -81,13 +82,14 @@ export default function Login() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm text-gray-300">
+                <label htmlFor="login-password" className="mb-2 block text-sm text-gray-300">
                   Password
                 </label>
 
                 <div className="flex items-center rounded-lg border border-white/10 bg-[#080d0b] px-4">
                   <Lock size={18} className="text-gray-500" />
                   <input
+                    id="login-password"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
@@ -100,11 +102,14 @@ export default function Login() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="text-gray-500 hover:text-lime-400"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
               </div>
+
+              {notice && <p role="status" className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-3 text-sm leading-6 text-amber-100">{notice}</p>}
 
               <button
                 type="submit"

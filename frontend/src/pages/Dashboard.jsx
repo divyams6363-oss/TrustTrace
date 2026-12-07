@@ -36,8 +36,8 @@ const stats = [
   },
   {
     title: 'Protection Status',
-    value: 'Active',
-    description: 'Your awareness journey',
+    value: 'Demo',
+    description: 'No protection service connected',
     icon: ShieldCheck
   }
 ]
@@ -65,7 +65,7 @@ const activities = [
 
 export default function Dashboard() {
   return (
-    <div className="flex min-h-screen bg-[#080d0b] text-white">
+    <div className="flex min-h-screen flex-col bg-[#080d0b] text-white lg:flex-row">
 
       <Sidebar />
 
@@ -77,7 +77,7 @@ export default function Dashboard() {
             <p className="text-sm text-lime-400">OVERVIEW</p>
             <h1 className="mt-2 text-3xl font-bold">Dashboard</h1>
             <p className="mt-2 text-sm text-gray-400">
-              Welcome back! Stay alert and stay protected.
+              Explore the safety tools and lessons below.
             </p>
           </div>
 
@@ -96,8 +96,8 @@ export default function Dashboard() {
               Your Digital Safety Starts Here.
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-gray-400">
-              Check suspicious messages and website links before
-              trusting them. Stay one step ahead of online scams.
+              Prepare suspicious messages and website links for future
+              checks, learn warning signs, and stay one step ahead.
             </p>
             <Link
               to="/detector"
@@ -114,9 +114,12 @@ export default function Dashboard() {
         {/* Statistics */}
         <section>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Your Activity</h2>
-            <span className="text-xs text-gray-500">Sample dashboard data</span>
+            <h2 className="text-lg font-semibold">Example activity</h2>
+            <span className="text-xs text-gray-500">Demo data · not connected to an account</span>
           </div>
+          <p className="mb-4 rounded-lg border border-amber-400/15 bg-amber-400/5 px-4 py-3 text-xs leading-5 text-amber-100/80">
+            These example metrics and activity entries are illustrative only. No real scans or personal account history are connected.
+          </p>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {stats.map((stat) => {
@@ -152,7 +155,7 @@ export default function Dashboard() {
               <div>
                 <h2 className="text-lg font-semibold">Recent Activity</h2>
                 <p className="mt-1 text-xs text-gray-500">
-                  Your recent security checks
+                  Illustrative entries · not actual scans
                 </p>
               </div>
               <Activity className="text-lime-400" />
