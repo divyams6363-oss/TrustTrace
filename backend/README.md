@@ -1,3 +1,61 @@
-# TrustTrace Backend
+# TrustTrace Member 2 Backend
 
-This folder contains the Flask backend and scam detection engine developed by Member 2.
+The backend provides local rule-based scam analysis as a Flask REST API. It does not require
+paid APIs or Supabase credentials for text, URL, digital-arrest, or app analysis.
+
+## Structure
+
+- `app.py` — Flask application factory and existing home/health entry point.
+- `config.py` — environment configuration.
+- `detection/` — text, URL, digital-arrest, app, scoring, explanation, and recommendation logic.
+- `routes/` — Flask blueprints for health, analysis, reports, and history.
+- `services/` — validation, authentication, and optional Supabase database access.
+- `utils/` — response formatting and logging helpers.
+- `tests/` — pytest unit and API tests.
+- `docs/` — setup and integration documentation.
+
+## Windows setup
+
+```powershell
+cd "C:\Users\SURESH M D\desktop\TrustTrace"
+backend\venv\Scripts\Activate.ps1
+python -m pip install -r backend\requirements.txt
+Copy-Item backend\.env.example backend\.env
+python backend\app.py
+```
+
+If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process Bypass` first.
+The API runs at `http://127.0.0.1:5000`.
+
+## Run tests
+
+```powershell
+cd "C:\Users\SURESH M D\desktop\TrustTrace\backend"
+..\backend\venv\Scripts\python.exe -m pytest -q
+```
+
+## Production-style run
+
+```powershell
+cd "C:\Users\SURESH M D\desktop\TrustTrace\backend"
+$env:FLASK_ENV="production"
+..\backend\venv\Scripts\gunicorn.exe --bind 0.0.0.0:5000 app:app
+```
+
+Never enable `FLASK_DEBUG=1` in production.
+
+## API summary
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Backend identity |
+| GET | `/api/health` | Health and database configuration status |
+| POST | `/api/analyze/text` | Text scam analysis |
+| POST | `/api/analyze/url` | Heuristic URL analysis |
+| POST | `/api/analyze/digital-arrest` | Digital-arrest scam analysis |
+| POST | `/api/analyze/app` | App safety assessment |
+| POST | `/api/reports` | Save a report (authenticated; database required) |
+| GET | `/api/reports` | Get reports (authenticated; database required) |
+| GET | `/api/history` | Get user analysis history (authenticated; database required) |
+
+See `docs/API_DOCUMENTATION.md` for request and response examples.
