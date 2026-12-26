@@ -8,6 +8,24 @@ from .risk_scorer import calculate_risk
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "goo.gl", "is.gd", "cutt.ly", "rb.gy"}
 BRANDS = ("sbi", "hdfc", "icici", "axis", "paypal", "google", "microsoft", "amazon", "phonepe", "paytm")
 SUSPICIOUS_EXTENSIONS = {".apk", ".exe", ".zip", ".rar", ".scr", ".js", ".html"}
+OFFICIAL_BRAND_DOMAINS = {
+    "sbi": {"sbi.co.in", "sbi.bank.in", "onlinesbi.sbi", "sbibank.co.in"},
+    "hdfc": {"hdfcbank.com", "hdfc.com"},
+    "icici": {"icicibank.com", "icici.com"},
+    "axis": {"axisbank.com"},
+    "paypal": {"paypal.com"},
+    "google": {"google.com", "gmail.com"},
+    "microsoft": {"microsoft.com", "live.com", "outlook.com", "office.com"},
+    "amazon": {"amazon.com", "amazon.in"},
+    "phonepe": {"phonepe.com"},
+    "paytm": {"paytm.com"},
+}
+SUSPICIOUS_HOST_TERMS = {
+    "login", "secure", "verify", "verification", "bank", "account", "otp",
+    "update", "kyc", "payment", "pay", "refund", "wallet", "bonus", "prize",
+    "winner", "claim", "loan", "free", "signin",
+}
+SUSPICIOUS_TLD_SUFFIXES = {".zip", ".mov", ".tk", ".ml", ".ga", ".cf", ".gq", ".work", ".click", ".top", ".xyz", ".loan"}
 
 
 def _private_host(host):
@@ -27,10 +45,15 @@ def analyze_url(url):
     if not raw:
         return _url_result(signals + [{"id": "invalid_format", "severity": 20, "confidence": 1.0}])
 
-    parsed = urlparse(raw)
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+    try:
+        parsed = urlparse(raw)
+        host = (parsed.hostname or "").lower()
+        port = parsed.port
+    except ValueError:
+        return _url_result([{"id": "invalid_format", "severity": 25, "confidence": 1.0}])
+
+    if parsed.scheme not in {"http", "https"} or not host:
         signals.append({"id": "invalid_format", "severity": 25, "confidence": 1.0})
-    host = (parsed.hostname or "").lower()
 
     if host and _private_host(host):
         signals.append({"id": "private_network_address", "severity": 45, "confidence": 1.0})
@@ -51,7 +74,7 @@ def analyze_url(url):
         signals.append({"id": "punycode_domain", "severity": 30, "confidence": 0.95})
     if re.search(r"[^\w.\-/:%@]", raw):
         signals.append({"id": "suspicious_characters", "severity": 12, "confidence": 0.75})
-    if parsed.port and parsed.port not in {80, 443}:
+    if port and port not in {80, 443}:
         signals.append({"id": "unusual_port", "severity": 20, "confidence": 0.85})
     if len(raw) > 180:
         signals.append({"id": "excessively_long_url", "severity": 10, "confidence": 0.65})
@@ -59,12 +82,30 @@ def analyze_url(url):
     if any(path.endswith(extension) for extension in SUSPICIOUS_EXTENSIONS):
         signals.append({"id": "suspicious_file_extension", "severity": 25, "confidence": 0.85})
 
-    labels = host.split(".")
     for brand in BRANDS:
-        if brand in labels or (brand in host and not host.endswith(f"{brand}.com")):
-            if not host.endswith(f"{brand}.com") and not host.endswith(f"{brand}.co.in"):
-                signals.append({"id": "lookalike_brand_name", "severity": 26, "confidence": 0.78})
+        official_domains = OFFICIAL_BRAND_DOMAINS[brand]
+        brand_in_host = brand in host
+        official_match = any(
+            host == official or host.endswith("." + official)
+            for official in official_domains
+        )
+        if brand_in_host and not official_match:
+            signals.append({"id": "lookalike_brand_name", "severity": 30, "confidence": 0.90})
             break
+
+    host_parts = re.findall(r"[a-z0-9]+", host)
+    term_hits = sorted(set(host_parts).intersection(SUSPICIOUS_HOST_TERMS))
+    if term_hits and "-" in host:
+        signals.append({"id": "deceptive_host_keywords", "severity": 18, "confidence": 0.82})
+    if "-" in host and host.count("-") >= 2:
+        signals.append({"id": "deceptive_host_keywords", "severity": 15, "confidence": 0.78})
+    if any(host.endswith(suffix) for suffix in SUSPICIOUS_TLD_SUFFIXES):
+        signals.append({"id": "high_risk_tld", "severity": 18, "confidence": 0.75})
+    if re.search(r"[@]", raw):
+        signals.append({"id": "suspicious_characters", "severity": 12, "confidence": 0.75})
+    query = parsed.query.lower()
+    if re.search(r"(redirect|next|url|return|continue)=https?%?3[a-f0-9]|(?:^|&)(?:redirect|next|url|return|continue)=https?", query):
+        signals.append({"id": "external_redirect_parameter", "severity": 22, "confidence": 0.85})
 
     return _url_result(signals)
 
@@ -85,6 +126,9 @@ def _url_result(signals):
         "excessively_long_url": "The URL is unusually long.",
         "suspicious_file_extension": "The URL points to a potentially executable or archive file.",
         "lookalike_brand_name": "The domain contains a brand name but is not on a clearly matching official domain.",
+        "deceptive_host_keywords": "The host name combines suspicious account or payment keywords with deceptive formatting.",
+        "high_risk_tld": "The domain uses a TLD commonly associated with disposable or suspicious sites.",
+        "external_redirect_parameter": "The URL contains a parameter that may redirect to an external site.",
     }
     detected = [{
         "id": s["id"],

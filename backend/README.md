@@ -1,7 +1,7 @@
 # TrustTrace Member 2 Backend
 
 The backend provides local rule-based scam analysis as a Flask REST API. It does not require
-paid APIs or Supabase credentials for text, URL, digital-arrest, or app analysis.
+paid APIs or external database credentials. Text, URL, digital-arrest, and app analysis run locally.
 
 ## Structure
 
@@ -9,7 +9,7 @@ paid APIs or Supabase credentials for text, URL, digital-arrest, or app analysis
 - `config.py` — environment configuration.
 - `detection/` — text, URL, digital-arrest, app, scoring, explanation, and recommendation logic.
 - `routes/` — Flask blueprints for health, analysis, reports, and history.
-- `services/` — validation, authentication, and optional Supabase database access.
+- `services/` — validation, authentication, and SQLite-backed database access.
 - `utils/` — response formatting and logging helpers.
 - `tests/` — pytest unit and API tests.
 - `docs/` — setup and integration documentation.
@@ -57,5 +57,12 @@ Never enable `FLASK_DEBUG=1` in production.
 | POST | `/api/reports` | Save a report (authenticated; database required) |
 | GET | `/api/reports` | Get reports (authenticated; database required) |
 | GET | `/api/history` | Get user analysis history (authenticated; database required) |
+| GET | `/api/admin/summary` | Database-backed dashboard totals (administrator only) |
+| GET | `/api/admin/reports` | Search/filter/paginate reports (administrator only) |
+| GET | `/api/admin/reports/stats` | Report totals by status (administrator only) |
+| GET | `/api/admin/reports/<id>` | Retrieve one report (administrator only) |
+| PATCH | `/api/admin/reports/<id>` | Update report status (administrator only) |
+| GET | `/api/admin/users` | Search/filter/paginate registered users (administrator only) |
+| GET | `/api/admin/users/<id>` | Retrieve safe user details and quiz scores (administrator only) |
 
 See `docs/API_DOCUMENTATION.md` for request and response examples.

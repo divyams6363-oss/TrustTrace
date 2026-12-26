@@ -10,6 +10,9 @@ from routes.analysis_routes import analysis_bp
 from routes.health_routes import health_bp
 from routes.report_routes import report_bp
 from routes.history_routes import history_bp
+from routes.auth_routes import auth_bp
+from routes.platform_routes import platform_bp
+from member3.db import initialize_database
 
 
 load_dotenv()
@@ -19,6 +22,9 @@ def create_app(config_object=None):
     app = Flask(__name__)
     app.config.from_object(config_object or Config)
     app.config["MAX_CONTENT_LENGTH"] = app.config["MAX_CONTENT_LENGTH_BYTES"]
+    database_path = app.config.get("SQLITE_DATABASE_PATH")
+    if database_path:
+        initialize_database(database_path)
 
     allowed_origins = [
         origin.strip()
@@ -36,6 +42,8 @@ def create_app(config_object=None):
     app.register_blueprint(analysis_bp)
     app.register_blueprint(report_bp)
     app.register_blueprint(history_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(platform_bp)
 
     @app.route("/", methods=["GET"])
     def home():

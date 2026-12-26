@@ -13,7 +13,7 @@ import {
   ShieldCheck
 } from 'lucide-react'
 import AppPage from '../components/AppPage'
-import { requestDetection } from '../services/api'
+import { requestDetection, recordScan, saveAnalysis, getSessionToken } from '../services/api'
 
 const scanTypes = [
   { id: 'message', label: 'Text message', icon: MessageSquare },
@@ -27,8 +27,8 @@ const placeholders = {
   email: 'Paste the suspicious email text here…'
 }
 
-export default function Detector() {
-  const [scanType, setScanType] = useState('message')
+export default function Detector({ initialType = 'message' }) {
+  const [scanType, setScanType] = useState(initialType)
   const [content, setContent] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
@@ -49,9 +49,12 @@ export default function Detector() {
       return
     }
 
+    let submittedContent = trimmedContent
     if (scanType === 'url') {
       try {
-        const url = new URL(trimmedContent)
+        const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(trimmedContent)
+        submittedContent = hasScheme ? trimmedContent : `https://${trimmedContent}`
+        const url = new URL(submittedContent)
         if (!['http:', 'https:'].includes(url.protocol)) {
           throw new Error('Unsupported protocol')
         }
@@ -63,9 +66,33 @@ export default function Detector() {
 
     setIsLoading(true)
     try {
-      const result = await requestDetection({ type: scanType, content: trimmedContent })
+      const result = await requestDetection({ type: scanType, content: submittedContent })
+      let storageWarning = ''
+      if (getSessionToken()) {
+        try {
+          await saveAnalysis({
+            analysis_type: scanType === 'email' ? 'text' : scanType,
+            submitted_content: submittedContent,
+            risk_score: result.riskScore,
+            risk_level: result.riskClassification,
+            result,
+          })
+          await recordScan({
+            submitted_content: submittedContent,
+            result,
+            verdict: result.riskClassification || 'unverified',
+            confidence: typeof result.riskScore === 'number' ? result.riskScore / 100 : null,
+          })
+        } catch (storageError) {
+          storageWarning = storageError instanceof Error
+            ? `The scan could not be saved to all history views: ${storageError.message}`
+            : 'The scan could not be saved to all history views. Check your connection and try again.'
+        }
+      } else {
+        storageWarning = 'This scan was not saved. Sign in or create an account to keep it in your history.'
+      }
       navigate('/analysis-result', {
-        state: { result, submittedContent: trimmedContent, scanType }
+        state: { result, submittedContent, scanType, storageWarning }
       })
     } catch (requestError) {
       setError(
@@ -82,11 +109,11 @@ export default function Detector() {
     <AppPage
       eyebrow="Security centre"
       title="Scam Detector"
-      description="Prepare a suspicious message, website address or email for a check. The detection service is not connected in this demo."
+      description="Prepare a suspicious message, website address or email for a local risk check."
     >
       <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm leading-6 text-amber-100" role="status">
         <AlertCircle size={20} className="mt-0.5 shrink-0 text-amber-300" />
-        <p><strong>Demo mode:</strong> no content is analysed unless a real detection API is configured. Until a result is returned, treat every message and link as unverified.</p>
+        <p><strong>Local analysis:</strong> content is checked by TrustTrace heuristics. Results are preliminary and should not be treated as proof of fraud.</p>
       </div>
 
       <section className="mb-6 rounded-2xl border border-lime-400/20 bg-gradient-to-br from-lime-400/10 to-[#101914] p-5 sm:p-7">

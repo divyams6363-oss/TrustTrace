@@ -1,48 +1,47 @@
-# Optional Supabase Integration
+# SQLite Database Integration
 
-Supabase is optional for scam detection. Database operations return `503` with an explanatory
-response when it is not configured.
+TrustTrace uses SQLite as its only persistent database.
 
-## Required environment variables
+## Configuration
+
+Set `SQLITE_DATABASE_PATH` or use the default:
 
 ```text
-SUPABASE_URL=
-SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
+instance/trusttrace.db
 ```
 
-Member 3 must provide the URL and project keys. The anon key may be used by server-side auth
-verification and database operations that respect RLS. The service-role key is server-only and
-must never be sent to frontend code.
+Initialize the schema:
+
+```powershell
+python database\setup.py
+```
 
 ## Authentication
 
-Protected endpoints require:
+Protected endpoints require a TrustTrace session token:
 
 ```text
-Authorization: Bearer <verified Supabase access token>
+Authorization: Bearer <TrustTrace-session-token>
 ```
 
-The backend asks Supabase to verify the token and derives `user_id` from the verified user. A
-frontend-supplied user ID is ignored.
+Tokens are stored as SHA-256 digests in `auth_sessions`; only opaque session tokens are returned to the client.
 
-## Member 3 table contract
+## Tables
 
-The current implementation expects a `reports` table with these fields:
+The schema includes users, profiles, auth sessions, reports, scan history, learning progress, analyses,
+quiz results, and quiz questions. User-owned records are queried with the authenticated user ID.
 
-```text
-id
-user_id
-report_type
-result (JSON/JSONB)
-created_at
-```
+The existing `users` table stores account status (`active` or `suspended`). Initialization adds
+the status column with an `active` default when upgrading an existing database; it does not replace
+the users table or its records.
 
-Member 3 must confirm the exact schema and RLS policies. The table must enforce or verify:
+`scam_reports` stores `id`, `user_id`, `category`, `description`,
+`suspicious_url`, `created_at`, and `status`, plus the existing incident date and
+financial-loss fields. Database initialization adds these columns to existing
+SQLite databases and maps the legacy `reviewed` status to `under_review`.
 
-- users can insert their own reports;
-- users can read only their own reports;
-- service-role access is never exposed to the browser;
-- no plaintext passwords are stored.
-
-No SQL is executed with user-built table or column names.
+The admin report endpoints require both a valid session and the administrator
+role for `divyams2937@gmail.com`; report responses include the report's user ID
+for administration but do not expose reporter email addresses or credentials.
+Admin user responses select only safe account fields and aggregate counts; they
+exclude password hashes, salts, tokens, and quiz answers.

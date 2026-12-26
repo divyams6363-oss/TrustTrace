@@ -1,17 +1,29 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ShieldCheck, Mail, Lock, Eye, EyeOff } from 'lucide-react'
+import { loginAccount } from '../services/api'
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [notice, setNotice] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const navigate = useNavigate()
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setNotice('Authentication is not connected in this demo. No sign-in was attempted.')
+    setNotice('')
+    setIsLoading(true)
+    try {
+      await loginAccount({ email, password })
+      navigate('/dashboard')
+    } catch (requestError) {
+      setNotice(requestError instanceof Error ? requestError.message : 'Sign-in failed.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -113,9 +125,10 @@ export default function Login() {
 
               <button
                 type="submit"
-                className="w-full rounded-lg bg-lime-400 py-3 font-semibold text-black transition hover:bg-lime-300"
+                disabled={isLoading}
+                className="w-full rounded-lg bg-lime-400 py-3 font-semibold text-black transition hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Sign In
+                {isLoading ? 'Signing in…' : 'Sign In'}
               </button>
 
             </form>

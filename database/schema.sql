@@ -6,7 +6,9 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash BLOB NOT NULL,
     password_salt BLOB NOT NULL,
     password_iterations INTEGER NOT NULL CHECK (password_iterations >= 100000),
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'suspended'))
 );
 
 CREATE TABLE IF NOT EXISTS user_profiles (
@@ -41,6 +43,16 @@ CREATE TABLE IF NOT EXISTS scam_reports (
          (lower(source_url) LIKE 'http://%' OR lower(source_url) LIKE 'https://%'))
     ),
     created_at TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'Other',
+    description TEXT CHECK (description IS NULL OR length(description) <= 10000),
+    suspicious_url TEXT CHECK (
+        suspicious_url IS NULL OR
+        (length(suspicious_url) <= 2048 AND
+         (lower(suspicious_url) LIKE 'http://%' OR lower(suspicious_url) LIKE 'https://%'))
+    ),
+    status TEXT NOT NULL DEFAULT 'pending',
+    incident_date TEXT,
+    financial_loss REAL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -70,4 +82,40 @@ CREATE TABLE IF NOT EXISTS learning_progress (
     PRIMARY KEY (user_id, course_key),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CHECK (completed = 0 OR progress_percent = 100)
+);
+
+CREATE TABLE IF NOT EXISTS analyses (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    analysis_type TEXT NOT NULL CHECK (analysis_type IN ('text', 'url', 'digital-arrest', 'app')),
+    submitted_content TEXT NOT NULL CHECK (length(submitted_content) BETWEEN 1 AND 10000),
+    risk_score INTEGER NOT NULL CHECK (risk_score BETWEEN 0 AND 100),
+    risk_level TEXT NOT NULL CHECK (risk_level IN ('LOW', 'MEDIUM', 'HIGH')),
+    result_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_analyses_user_created
+    ON analyses (user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS quiz_questions (
+    id INTEGER PRIMARY KEY,
+    category TEXT NOT NULL,
+    question TEXT NOT NULL,
+    options_json TEXT NOT NULL,
+    answer_index INTEGER NOT NULL,
+    explanation TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0, 1))
+);
+
+CREATE TABLE IF NOT EXISTS quiz_results (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    category TEXT,
+    score INTEGER NOT NULL CHECK (score >= 0),
+    total INTEGER NOT NULL CHECK (total >= 0),
+    answers_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

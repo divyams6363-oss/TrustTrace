@@ -11,9 +11,11 @@ import {
   Brain,
   FileWarning
 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 import { Link } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
+import { getScanHistory, getSessionToken } from '../services/api'
 
 const stats = [
   {
@@ -36,8 +38,8 @@ const stats = [
   },
   {
     title: 'Protection Status',
-    value: 'Demo',
-    description: 'No protection service connected',
+    value: 'Local',
+    description: 'Rule-based analysis enabled',
     icon: ShieldCheck
   }
 ]
@@ -64,6 +66,33 @@ const activities = [
 ]
 
 export default function Dashboard() {
+  const [displayStats, setDisplayStats] = useState(stats)
+  const [displayActivities, setDisplayActivities] = useState(activities)
+
+  useEffect(() => {
+    if (!getSessionToken()) return
+    getScanHistory()
+      .then((scanResponse) => {
+        const scans = scanResponse?.data?.history || []
+        const threats = scans.filter((scan) => /high|medium|suspicious|scam/i.test(scan.verdict || '')).length
+        setDisplayStats([
+          { ...stats[0], value: String(scans.length) },
+          { ...stats[1], value: String(threats) },
+          { ...stats[2], value: String(scans.length - threats) },
+          { ...stats[3], value: 'Active', description: 'Local account connected' },
+        ])
+        if (scans.length) {
+          setDisplayActivities(scans.slice(0, 3).map((scan) => ({
+            name: scan.submitted_content?.slice(0, 52) || 'Scanned content',
+            type: 'Stored scan',
+            date: new Date(scan.created_at).toLocaleDateString(),
+            status: /high/i.test(scan.verdict || '') ? 'High Risk' : /medium|suspicious/i.test(scan.verdict || '') ? 'Medium Risk' : 'Safe',
+          })))
+        }
+      })
+      .catch(() => {})
+  }, [])
+
   return (
     <div className="flex min-h-screen flex-col bg-[#080d0b] text-white lg:flex-row">
 
@@ -114,15 +143,15 @@ export default function Dashboard() {
         {/* Statistics */}
         <section>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Example activity</h2>
-            <span className="text-xs text-gray-500">Demo data · not connected to an account</span>
+            <h2 className="text-lg font-semibold">Activity overview</h2>
+            <span className="text-xs text-gray-500">Account data when signed in</span>
           </div>
           <p className="mb-4 rounded-lg border border-amber-400/15 bg-amber-400/5 px-4 py-3 text-xs leading-5 text-amber-100/80">
-            These example metrics and activity entries are illustrative only. No real scans or personal account history are connected.
+            Scan totals and recent activity come from your saved TrustTrace history. Sign in to connect your account.
           </p>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat) => {
+            {displayStats.map((stat) => {
               const Icon = stat.icon
 
               return (
@@ -162,7 +191,7 @@ export default function Dashboard() {
             </div>
 
             <div className="space-y-4">
-              {activities.map((item) => (
+              {displayActivities.map((item) => (
                 <div
                   key={item.name}
                   className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-4 last:border-0 last:pb-0"

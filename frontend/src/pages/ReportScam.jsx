@@ -112,11 +112,11 @@ export default function ReportScam() {
     <AppPage
       eyebrow="Community safety"
       title="Report a Scam"
-      description="Share details of a suspected scam. Reporting is not active until a real reporting service is connected."
+      description="Share details of a suspected scam and store the report in your TrustTrace account."
     >
       <div role="status" className="mb-6 flex items-start gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm leading-6 text-amber-100">
         <Info size={20} className="mt-0.5 shrink-0 text-amber-300" />
-        <p><strong>Demo mode:</strong> this form will not store or send your report until the reporting API is configured. Do not include passwords, OTPs, PINs, banking credentials or other sensitive personal information.</p>
+        <p><strong>Privacy reminder:</strong> Do not include passwords, OTPs, PINs, banking credentials or other sensitive personal information.</p>
       </div>
 
       {response?.kind === 'success' && (

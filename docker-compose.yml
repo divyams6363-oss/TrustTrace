@@ -1,0 +1,26 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      FLASK_ENV: production
+      FLASK_DEBUG: "0"
+      PORT: "5000"
+      SQLITE_DATABASE_PATH: /data/trusttrace.db
+    volumes:
+      - trusttrace_data:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  trusttrace_data:

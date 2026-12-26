@@ -10,7 +10,10 @@ to calculate actual fraud probability. Every result includes a disclaimer.
 The text detector normalizes whitespace and lowercases a copy of the message. Organized rules
 match OTP requests, passwords, banking and UPI information, KYC threats, account blocking,
 prizes, jobs, parcels, authority impersonation, shortened links, remote access, investment
-fraud, and other patterns. Safety language reduces confidence. Independent signals remain separate.
+fraud, urgency, suspicious payments, and other patterns. It records matched phrases and gives
+contextually successful KYC updates no threat score. Safety language reduces confidence.
+Related credential or payment/lure indicators share a score group so similar evidence is not
+counted repeatedly.
 
 ## URL detection
 
@@ -30,12 +33,16 @@ scan a binary or confirm malware. The assessment only describes risk indicators.
 
 ## Risk score
 
-Each signal has a severity and confidence. The engine takes one maximum value per signal ID,
-multiplies severity by confidence, adds the unique values, and caps the result at 100.
+For text, the engine multiplies each signal's calibrated weight by its context-adjusted confidence,
+uses only the largest contribution in each related signal group, then adds a small combination
+bonus for multiple independent groups. The response lists each reason, matched phrase, and point
+contribution. All scores are capped at 100. Other analyzers use the generic maximum-per-signal
+severity/confidence calculation.
 
 - 0–29: LOW
 - 30–59: MEDIUM
 - 60–100: HIGH
 
-The score is intentionally heuristic. Confidence can vary by context, but a single keyword never
-produces certainty.
+The score is intentionally heuristic, not a probability. A standalone OTP request is MEDIUM
+risk, not automatically HIGH; urgent threats combined with account/KYC pressure and credential
+requests score higher.

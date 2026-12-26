@@ -1,5 +1,6 @@
 EXPLANATIONS = {
     "otp_request": "The message asks for an OTP, which banks and legitimate services normally do not require by text or call.",
+    "login_verification": "The message asks for a login verification code or credential.",
     "password_request": "The message asks for a password or PIN.",
     "banking_request": "The message asks for bank, card, or account details.",
     "upi_request": "The message requests a UPI payment or PIN.",

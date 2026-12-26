@@ -7,10 +7,8 @@ health_bp = Blueprint("health", __name__)
 
 @health_bp.route("/api/health", methods=["GET"])
 def health():
-    database_configured = bool(
-        current_app.config["SUPABASE_URL"]
-        and (current_app.config["SUPABASE_ANON_KEY"] or current_app.config["SUPABASE_SERVICE_ROLE_KEY"])
-    )
+    sqlite_database = current_app.config.get("SQLITE_DATABASE_PATH")
+    database_configured = bool(sqlite_database)
     return success_response({
         "status": "healthy",
         "database_configured": database_configured,

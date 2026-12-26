@@ -27,7 +27,7 @@ Tests cover:
 - database and authentication configuration failures;
 - report and history behavior.
 
-Tests use no paid API and no real Supabase credentials. Optional integrations can be mocked at
+Tests use no paid API or external database credentials. Integration behavior can be mocked at
 the service boundary.
 
 ## Manual API testing
