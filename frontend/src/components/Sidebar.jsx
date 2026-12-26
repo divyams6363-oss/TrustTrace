@@ -6,21 +6,32 @@ import {
   Brain,
   Flag,
   User,
-  ShieldCheck
+  ShieldCheck,
+  History,
+  TriangleAlert,
+  Smartphone,
+  LockKeyhole
 } from 'lucide-react'
 
 import { NavLink } from 'react-router-dom'
+import { getSessionRole } from '../services/api'
 
 const menuItems = [
   { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
   { name: 'Scam Detector', path: '/detector', icon: ScanSearch },
+  { name: 'Scan History', path: '/scan-history', icon: History },
   { name: 'Learning Hub', path: '/learning', icon: BookOpen },
   { name: 'Quiz', path: '/quiz', icon: Brain },
   { name: 'Report Scam', path: '/report-scam', icon: Flag },
+  { name: 'Digital Arrest', path: '/digital-arrest', icon: TriangleAlert },
+  { name: 'App Safety', path: '/app-awareness', icon: Smartphone },
   { name: 'My Profile', path: '/profile', icon: User },
 ]
 
 export default function Sidebar() {
+  const visibleMenuItems = getSessionRole() === 'admin'
+    ? [...menuItems, { name: 'Admin', path: '/admin', icon: LockKeyhole }]
+    : menuItems
   return (
     <aside className="flex w-full shrink-0 flex-col border-b border-white/10 bg-[#080d0b] p-4 lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r lg:p-5">
 
@@ -36,7 +47,7 @@ export default function Sidebar() {
       </p>
 
       <nav aria-label="Main navigation" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
-        {menuItems.map((item) => {
+        {visibleMenuItems.map((item) => {
           const Icon = item.icon
 
           return (

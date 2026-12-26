@@ -1,6 +1,6 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   ShieldCheck,
   User,
@@ -9,11 +9,14 @@ import {
   Eye,
   EyeOff
 } from 'lucide-react'
+import { registerAccount } from '../services/api'
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [notice, setNotice] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const navigate = useNavigate()
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -26,7 +29,7 @@ export default function Register() {
     setNotice('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
 
     if (form.password !== form.confirmPassword) {
@@ -34,7 +37,19 @@ export default function Register() {
       return
     }
 
-    setNotice('Account registration is not connected in this demo. No account was created.')
+    if (form.password.length < 12) {
+      setNotice('Password must be at least 12 characters.')
+      return
+    }
+    setIsLoading(true)
+    try {
+      await registerAccount({ name: form.name.trim(), email: form.email.trim(), password: form.password })
+      navigate('/dashboard')
+    } catch (requestError) {
+      setNotice(requestError instanceof Error ? requestError.message : 'Account registration failed.')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -70,7 +85,7 @@ export default function Register() {
             </p>
 
             <div className="mt-10 space-y-4 text-sm text-gray-300">
-              <p>✓ Explore the scam-checking demo interface</p>
+              <p>✓ Use the scam-checking and awareness tools</p>
               <p>✓ Improve your cyber awareness</p>
               <p>✓ Learn to identify online threats</p>
             </div>
@@ -137,10 +152,10 @@ export default function Register() {
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     required
-                    minLength={8}
+                    minLength={12}
                     value={form.password}
                     onChange={handleChange}
-                    placeholder="Create a password (8+ characters)"
+                    placeholder="Create a password (12+ characters)"
                     className="w-full bg-transparent px-3 py-3 text-white outline-none placeholder:text-gray-600"
                   />
 
@@ -188,9 +203,10 @@ export default function Register() {
 
               <button
                 type="submit"
-                className="w-full rounded-lg bg-lime-400 py-3 font-semibold text-black transition hover:bg-lime-300"
+                disabled={isLoading}
+                className="w-full rounded-lg bg-lime-400 py-3 font-semibold text-black transition hover:bg-lime-300 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Create Account
+                {isLoading ? 'Creating account…' : 'Create Account'}
               </button>
 
             </form>

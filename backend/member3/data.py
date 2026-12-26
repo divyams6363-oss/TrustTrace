@@ -1,6 +1,7 @@
 """Validated user profile, scam report, scan history, and learning progress APIs."""
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+import math
 import sqlite3
 
 from .auth import ValidationError
@@ -97,13 +98,39 @@ def update_profile(db_path, user_id, display_name=None, bio=None):
         connection.close()
 
 
-def create_scam_report(db_path, user_id, title, details, source_url=None):
+def create_scam_report(
+    db_path,
+    user_id,
+    title,
+    details,
+    source_url=None,
+    *,
+    category=None,
+    incident_date=None,
+    financial_loss=None,
+):
     _validate_user_id(user_id)
     title = _validate_text(title, "Title", 160)
     details = _validate_text(details, "Details", 10_000)
     source_url = _validate_text(source_url, "Source URL", 2048, optional=True)
     if source_url is not None and not source_url.lower().startswith(("http://", "https://")):
         raise ValidationError("Source URL must use HTTP or HTTPS.")
+    category = _validate_text(category or title, "Category", 100)
+    if incident_date is not None:
+        incident_date = _validate_text(incident_date, "Incident date", 10)
+        try:
+            parsed_date = date.fromisoformat(incident_date)
+        except ValueError as exc:
+            raise ValidationError("Incident date must use YYYY-MM-DD format.") from exc
+        if parsed_date > date.today():
+            raise ValidationError("Incident date cannot be in the future.")
+    if financial_loss is not None:
+        try:
+            financial_loss = float(financial_loss)
+        except (TypeError, ValueError) as exc:
+            raise ValidationError("Financial loss must be a non-negative number.") from exc
+        if not math.isfinite(financial_loss) or financial_loss < 0:
+            raise ValidationError("Financial loss must be a non-negative number.")
     now = _now()
     connection = connect_database(db_path)
     try:
@@ -111,10 +138,23 @@ def create_scam_report(db_path, user_id, title, details, source_url=None):
             _require_user(connection, user_id)
             cursor = connection.execute(
                 """
-                INSERT INTO scam_reports (user_id, title, details, source_url, created_at)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO scam_reports
+                    (user_id, title, details, source_url, created_at, category,
+                     description, suspicious_url, status, incident_date, financial_loss)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?)
                 """,
-                (user_id, title, details, source_url, now),
+                (
+                    user_id,
+                    title,
+                    details,
+                    source_url,
+                    now,
+                    category,
+                    details,
+                    source_url,
+                    incident_date,
+                    financial_loss,
+                ),
             )
             report_id = cursor.lastrowid
         return {
@@ -124,6 +164,12 @@ def create_scam_report(db_path, user_id, title, details, source_url=None):
             "details": details,
             "source_url": source_url,
             "created_at": now,
+            "category": category,
+            "description": details,
+            "suspicious_url": source_url,
+            "status": "pending",
+            "incident_date": incident_date,
+            "financial_loss": financial_loss,
         }
     except sqlite3.IntegrityError:
         _raise_missing_user(db_path, user_id)
@@ -140,7 +186,9 @@ def list_scam_reports(db_path, user_id, limit=50, offset=0):
         _require_user(connection, user_id)
         rows = connection.execute(
             """
-            SELECT id, user_id, title, details, source_url, created_at
+            SELECT id, user_id, title, details, source_url, created_at,
+                   category, description, suspicious_url, status,
+                   incident_date, financial_loss
             FROM scam_reports WHERE user_id = ?
             ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?
             """,

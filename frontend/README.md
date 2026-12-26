@@ -1,30 +1,20 @@
 # TrustTrace Frontend
 
-This folder contains the React frontend developed by Member 1.
-
 ## Development
 
-Run `npm install` once, then `npm run dev` to start the Vite development server.
+Run the Flask backend from the repository root with `python backend\app.py`,
+then run `npm ci` and `npm run dev` from this folder. Vite proxies `/api` to
+`http://127.0.0.1:5000`. Set `VITE_API_BASE_URL` only when the API is hosted on
+a different origin; leave it unset for the same-origin Docker deployment. The
+API client accepts either the backend origin or an origin ending in `/api`.
+
 Use `npm run build` for a production build and `npm run lint` for ESLint.
 
-## Backend integration boundary
+## Persistence and deployment
 
-The app remains usable without a backend. No API endpoint paths are assumed.
-When the backend contracts are agreed, configure these Vite environment variables:
-
-- `VITE_API_BASE_URL`: the API base URL.
-- `VITE_SCAM_DETECTION_PATH`: the detection endpoint path.
-- `VITE_SCAM_REPORT_PATH`: the scam-report endpoint path.
-
-The detection adapter sends JSON `{ "type": "...", "content": "..." }`.
-The result page reads `riskClassification`, optional numeric `riskScore`,
-`explanation`, `suspiciousIndicators`, and `recommendations` from the returned
-JSON object. The report adapter sends multipart form data, with an optional
-`evidence` file; it displays a reference ID only when the service returns
-`referenceId`. Confirm these payload and response contracts with the backend
-members before connecting a service.
-
-The shared `requestApi(path, options)` helper can be used for future
-authentication, profile, history, and learning-progress integration once their
-endpoint paths and contracts are provided. No credentials, account state, or
-user history are stored by this frontend demo.
+The backend stores accounts, scan history, reports, and learning progress in
+SQLite. A local database defaults to `instance\trusttrace.db`. For deployment,
+use the root Docker Compose setup, which mounts a persistent volume at
+`/data` and serves the frontend and backend on the same origin. Do not deploy
+SQLite to an ephemeral filesystem or delete the named volume if its data must
+be retained.

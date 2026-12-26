@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AlertCircle, ArrowLeft, ArrowRight, Brain, CheckCircle2, RotateCcw, ShieldCheck, XCircle } from 'lucide-react'
 import AppPage from '../components/AppPage'
 import quizQuestions from '../data/quizQuestions'
+import { getSessionToken, saveQuizResult } from '../services/api'
 
 export default function Quiz() {
   const [currentIndex, setCurrentIndex] = useState(0)
@@ -31,6 +32,14 @@ export default function Quiz() {
     }
     setError('')
     setSubmitted(true)
+    if (getSessionToken()) {
+      saveQuizResult({
+        category: 'General Cyber Safety',
+        score,
+        total: quizQuestions.length,
+        answers,
+      }).catch(() => {})
+    }
   }
 
   return (

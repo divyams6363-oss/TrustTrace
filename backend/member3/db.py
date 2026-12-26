@@ -26,6 +26,64 @@ def initialize_database(db_path):
     connection = connect_database(db_path)
     try:
         connection.executescript(schema)
+        user_columns = {
+            row["name"] for row in connection.execute("PRAGMA table_info(users)").fetchall()
+        }
+        if "role" not in user_columns:
+            connection.execute(
+                "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'"
+            )
+        if "status" not in user_columns:
+            connection.execute(
+                """
+                ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'suspended'))
+                """
+            )
+        report_columns = {
+            row["name"]
+            for row in connection.execute("PRAGMA table_info(scam_reports)").fetchall()
+        }
+        if "category" not in report_columns:
+            connection.execute(
+                "ALTER TABLE scam_reports ADD COLUMN category TEXT NOT NULL DEFAULT 'Other'"
+            )
+        if "status" not in report_columns:
+            connection.execute(
+                "ALTER TABLE scam_reports ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'"
+            )
+        if "description" not in report_columns:
+            connection.execute(
+                "ALTER TABLE scam_reports ADD COLUMN description TEXT"
+            )
+        if "suspicious_url" not in report_columns:
+            connection.execute(
+                "ALTER TABLE scam_reports ADD COLUMN suspicious_url TEXT"
+            )
+        if "incident_date" not in report_columns:
+            connection.execute(
+                "ALTER TABLE scam_reports ADD COLUMN incident_date TEXT"
+            )
+        if "financial_loss" not in report_columns:
+            connection.execute(
+                "ALTER TABLE scam_reports ADD COLUMN financial_loss REAL"
+            )
+        connection.execute(
+            """
+            UPDATE scam_reports
+            SET category = CASE
+                    WHEN category IS NULL OR category = 'Other'
+                    THEN COALESCE(NULLIF(title, ''), 'Other')
+                    ELSE category
+                END,
+                description = COALESCE(description, details),
+                suspicious_url = COALESCE(suspicious_url, source_url),
+                status = CASE lower(status)
+                    WHEN 'reviewed' THEN 'under_review'
+                    ELSE lower(status)
+                END
+            """
+        )
         connection.commit()
     finally:
         connection.close()

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowLeft,
   BookOpen,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import AppPage from '../components/AppPage'
 import learningLessons from '../data/learningLessons'
+import { getLearningProgress, getSessionToken, saveLearningProgress } from '../services/api'
 
 const iconByName = {
   mail: Mail,
@@ -33,6 +34,19 @@ export default function LearningHub() {
   const [selectedId, setSelectedId] = useState(null)
   const [completedIds, setCompletedIds] = useState([])
 
+  useEffect(() => {
+    if (!getSessionToken()) return
+    getLearningProgress()
+      .then((response) => {
+        const entries = response?.data?.progress || []
+        const completed = entries
+          .filter((entry) => entry.completed)
+          .map((entry) => entry.course_key)
+        setCompletedIds(completed)
+      })
+      .catch(() => {})
+  }, [])
+
   const categories = ['All topics', ...new Set(learningLessons.map((lesson) => lesson.category))]
   const selectedLesson = learningLessons.find((lesson) => lesson.id === selectedId)
   const visibleLessons = useMemo(() => {
@@ -46,9 +60,19 @@ export default function LearningHub() {
   const progress = Math.round((completedIds.length / learningLessons.length) * 100)
 
   const toggleCompleted = (id) => {
-    setCompletedIds((current) => (
-      current.includes(id) ? current.filter((lessonId) => lessonId !== id) : [...current, id]
-    ))
+    setCompletedIds((current) => {
+      const next = current.includes(id)
+        ? current.filter((lessonId) => lessonId !== id)
+        : [...current, id]
+      if (getSessionToken()) {
+        saveLearningProgress({
+          course_key: id,
+          progress_percent: next.includes(id) ? 100 : 0,
+          completed: next.includes(id),
+        }).catch(() => {})
+      }
+      return next
+    })
   }
 
   return (

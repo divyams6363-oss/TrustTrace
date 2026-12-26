@@ -82,7 +82,7 @@ export default function Home() {
                       <p className="text-xs text-gray-500">Digital safety centre</p>
                     </div>
                   </div>
-                  <span className="rounded-full bg-amber-400/10 px-3 py-1 text-xs text-amber-200">Demo mode</span>
+                  <span className="rounded-full bg-lime-400/10 px-3 py-1 text-xs text-lime-300">Local analysis</span>
                 </div>
 
                 <div className="mt-7 rounded-xl border border-white/10 bg-[#080d0b] p-5">
@@ -93,7 +93,7 @@ export default function Home() {
                   </p>
                   <div className="mt-6 flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
                     <Search className="text-lime-400" size={20} />
-                    <span className="text-sm text-gray-500">Detection service not connected</span>
+                    <span className="text-sm text-gray-500">Rule-based detector ready</span>
                   </div>
                 </div>
 
